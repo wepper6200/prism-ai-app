@@ -3,7 +3,7 @@ package ai.prism.data.settings
 import ai.prism.domain.model.AppSettings
 import ai.prism.domain.model.DarkMode
 import ai.prism.domain.model.TextEncoderMode
-import ai.prism.domain.model.ThemeStyle
+
 import ai.prism.domain.model.ThinkingLevel
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -57,9 +57,8 @@ class DefaultSettingsRepositoryTest {
     fun settingsSurviveRestart() {
         val store = MapKeyValueStore()
         DefaultSettingsRepository(store).apply {
-            setThemeStyle(ThemeStyle.LIQUID_GLASS)
+
             setDarkMode(DarkMode.DARK)
-            setDynamicColor(false)
             setSafeMode(true)
             setTextEncoderMode(TextEncoderMode.Q4)
             setContextLength(32_768)
@@ -73,9 +72,8 @@ class DefaultSettingsRepositoryTest {
 
         assertEquals(
             AppSettings(
-                themeStyle = ThemeStyle.LIQUID_GLASS,
+
                 darkMode = DarkMode.DARK,
-                dynamicColor = false,
                 safeMode = true,
                 textEncoderMode = TextEncoderMode.Q4,
                 contextLength = 32_768,
@@ -86,6 +84,21 @@ class DefaultSettingsRepositoryTest {
             ),
             restarted.settings.value,
         )
+    }
+
+    @Test
+    fun retiredThemesKeepBrightnessPreference() {
+        for (oldStyle in listOf("EXPRESSIVE", "LIQUID_GLASS", "PULSE", "CONTOUR")) {
+            val store = MapKeyValueStore().apply {
+                values["theme_style"] = oldStyle
+                values["dark_mode"] = "DARK"
+                values["safe_mode"] = "true"
+            }
+            val settings = DefaultSettingsRepository(store).settings.value
+
+            assertEquals(DarkMode.DARK, settings.darkMode)
+            assertEquals(true, settings.safeMode)
+        }
     }
 
     @Test

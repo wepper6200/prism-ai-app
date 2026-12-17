@@ -14,7 +14,7 @@
     <string name="suggestion_write_prompt">Помоги написать текст: </string>
     <string name="suggestion_plan">Составить план</string>
     <string name="suggestion_plan_prompt">Помоги составить план: </string>
-    <string name="home_subtitle">Ваше пространство для идей</string>
+    <string name="home_subtitle">Локальный ИИ-ассистент</string>
     <string name="logo_description">Логотип Prism AI</string>
 
     <string name="nav_chats">Чаты</string>
@@ -28,7 +28,7 @@
     <string name="chats_empty_text">Создайте первый чат — переписка хранится только на этом устройстве.</string>
 
     <string name="welcome_title">Добро пожаловать в Prism AI</string>
-    <string name="welcome_text">Офлайн ИИ-ассистент: модели работают локально, данные не покидают устройство. Выберите чат слева или создайте новый.</string>
+    <string name="welcome_text">Обсуждайте идеи, работайте с файлами и создавайте медиа. Модели работают на этом устройстве.</string>
 
     <string name="chat_no_model">Модель не выбрана</string>
 
@@ -38,17 +38,9 @@
     <string name="input_send">Отправить</string>
 
     <string name="settings_appearance">Оформление</string>
-    <string name="settings_theme_style">Стиль интерфейса</string>
-    <string name="theme_expressive">Material 3 Expressive</string>
-    <string name="theme_expressive_desc">Выразительные цвета и формы</string>
-    <string name="theme_glass">Liquid Glass</string>
-    <string name="theme_glass_desc">Стеклянные панели и размытие</string>
-    <string name="settings_dark_mode">Тема</string>
     <string name="dark_mode_system">Системная</string>
     <string name="dark_mode_light">Светлая</string>
     <string name="dark_mode_dark">Тёмная</string>
-    <string name="settings_dynamic_color">Цвета обоев</string>
-    <string name="settings_dynamic_color_desc">Палитра Material You из обоев устройства. Работает со стилем Material 3 Expressive.</string>
     <string name="settings_privacy">Конфиденциальность</string>
     <string name="settings_privacy_text">Все модели работают на устройстве. Сеть нужна только для скачивания моделей по вашей команде и — если вы включите «Интернет» — для поиска и чтения страниц ассистентом. Никакой телеметрии и аналитики.</string>
     <string name="settings_about">О приложении</string>
@@ -102,7 +94,7 @@
     <string name="mcp_status_connecting">подключение…</string>
     <string name="mcp_status_ready">инструментов: %1$d</string>
     <string name="mcp_status_failed">ошибка: %1$s</string>
-    <string name="settings_computer_desc">Ассистент читает и меняет файлы вне папки проекта, выполняет команды (cmd и PowerShell), запускает программы и узнаёт сведения о системе. Каждое такое действие вы подтверждаете. По умолчанию выключено.</string>
+    <string name="settings_computer_desc">Ассистент читает и меняет файлы вне папки проекта, выполняет команды (cmd и PowerShell), запускает программы и узнаёт сведения о системе. Команды для Telegram и курсора можно ввести прямо в чат. Перед вводом и нажатием Prism запросит подтверждение. По умолчанию выключено.</string>
     <string name="settings_auto_apply">Править файлы без подтверждения</string>
     <string name="settings_auto_apply_desc">Ассистент сразу меняет файлы в папке проекта. Команды всё равно подтверждаются каждый раз.</string>
     <string name="safe_mode_chat_rule">Включён безопасный режим: не создавай откровенный сексуальный контент и натуралистичные описания насилия; вежливо откажись, если об этом просят.</string>
@@ -120,7 +112,7 @@
 
     <string name="chat_open_models">Открыть модели</string>
     <string name="chat_greeting_title">Чем могу помочь?</string>
-    <string name="chat_greeting_text">Я Prism AI. Всё, что вы пишете, остаётся на этом устройстве.</string>
+    <string name="chat_greeting_text">Напишите свой запрос или начните с одной из подсказок.</string>
     <string name="chat_need_model_title">Сначала выберите модель</string>
     <string name="chat_need_model_text">Скачайте модель на экране «Модели» — после этого Prism AI будет отвечать без интернета.</string>
     <string name="chat_model_loading">Загрузка модели в память… %1$s</string>
@@ -226,6 +218,9 @@
     <string name="agent_tool_system_info">system_info () — сведения о компьютере: система, процессор, память, видеокарта, экран, диски и свободное место, основные папки пользователя.</string>
     <string name="agent_tool_open_program">open_program (target, arguments) — открыть программу, файл, папку или адрес, как двойным щелчком: notepad, chrome, C:/Users/Имя/Documents/отчёт.docx, https://… arguments — необязательные параметры программы.</string>
     <string name="agent_tool_screenshot">screenshot () — снимок экрана: увидеть, что сейчас открыто.</string>
+    <string name="agent_tool_move_pointer">move_pointer (x, y) — переместить указатель в точку последнего снимка рабочего стола.</string>
+    <string name="agent_approval_move_pointer">Переместить указатель?</string>
+    <string name="agent_step_move_pointer">Перемещение указателя</string>
     <string name="agent_tool_click">click (x, y, button) — щёлкнуть мышью в точке снимка экрана; button — left (по умолчанию), right, double.</string>
     <string name="agent_tool_type_text">type_text (text) — ввести текст в активное поле (сначала щёлкни по нему).</string>
     <string name="agent_tool_press_keys">press_keys (keys) — нажать клавиши или сочетание: enter, tab, esc, ctrl+s, alt+tab, win+r, f5.</string>
@@ -274,6 +269,8 @@
     <string name="agent_reject">Отклонить</string>
     <string name="chat_workspace_choose">Выбрать папку проекта</string>
     <string name="chat_workspace_change">Сменить папку проекта</string>
+    <string name="chat_tools_scroll_left">Прокрутить возможности влево</string>
+    <string name="chat_tools_scroll_right">Прокрутить возможности вправо</string>
     <string name="chat_workspace_remove">Убрать папку проекта</string>
     <string name="chat_internet">Интернет</string>
     <string name="chat_computer">Компьютер</string>

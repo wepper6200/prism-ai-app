@@ -57,7 +57,7 @@ fun androidPlatformModule(context: Context): Module = module {
     single<KeyValueStore> { SharedPreferencesKeyValueStore(appContext) }
     single<SqlDriver> { AndroidSqliteDriver(schema = PrismDatabase.Schema, context = appContext, name = DATABASE_NAME) }
     single {
-        PlatformCapabilities(supportsDynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S, platform = "android")
+        PlatformCapabilities(platform = "android")
     }
     single<DeviceInfo> { AndroidDeviceInfo(appContext) }
     // Модели — во внутреннем хранилище приложения (удаляются вместе с ним) или, по выбору пользователя,

@@ -25,6 +25,7 @@ enum class AgentTool(
 
     /** Управление экраном: только с «Компьютер» и моделью, которая видит изображения. */
     SCREENSHOT("screenshot", needsComputer = true),
+    MOVE_POINTER("move_pointer", needsComputer = true),
     CLICK("click", needsComputer = true),
     TYPE_TEXT("type_text", needsComputer = true),
     PRESS_KEYS("press_keys", needsComputer = true),
@@ -32,10 +33,11 @@ enum class AgentTool(
 
     /** Инструмент MCP-сервера (для шагов ответа; модель вызывает его по имени `сервер__инструмент`). */
     MCP("mcp"),
+    WINDOW_CONTROL("window_control"),
     ;
 
     /** Инструмент управления экраном (снимки, мышь, клавиатура). */
-    val isScreen: Boolean get() = this == SCREENSHOT || this == CLICK || this == TYPE_TEXT || this == PRESS_KEYS || this == SCROLL
+    val isScreen: Boolean get() = this == SCREENSHOT || this == MOVE_POINTER || this == CLICK || this == TYPE_TEXT || this == PRESS_KEYS || this == SCROLL
 
     companion object {
         fun byName(name: String): AgentTool? = entries.firstOrNull { it.toolName == name }
@@ -70,6 +72,7 @@ data class PendingAction(
     val detail: String,
     /** Действие с файлами вне папки проекта (на компьютере пользователя). */
     val outsideProject: Boolean = false,
+    val screenPreview: String? = null,
 )
 
 /** Инструмент, который выполняется прямо сейчас (долгая команда): последние строки вывода. */
@@ -81,7 +84,7 @@ data class WorkspaceEntry(val path: String, val isDirectory: Boolean, val sizeBy
 /** Найденная строка: файл, номер строки (с 1) и текст. */
 data class WorkspaceHit(val path: String, val line: Int, val text: String)
 
-class WorkspaceException(message: String, cause: Throwable? = null) : Exception(message, cause)
+open class WorkspaceException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 /**
  * Папка проекта, выбранная пользователем для диалога. Ассистент видит только её содержимое:
@@ -207,8 +210,11 @@ enum class MouseButton { LEFT, RIGHT, MIDDLE }
  * фокус не прыгает между окнами). Координаты — в точках экрана; ошибки — [WorkspaceException].
  */
 interface ScreenControl {
+    fun forDesktopTask(): ScreenControl = this
+
     suspend fun capture(): ScreenCapture
 
+    suspend fun movePointer(x: Int, y: Int): ScreenCapture
     suspend fun click(x: Int, y: Int, button: MouseButton, double: Boolean): ScreenCapture
 
     /** Прокрутка колесом в точке: [amount] > 0 — вниз, < 0 — вверх (щелчки колеса). */

@@ -64,7 +64,7 @@ fun desktopPlatformModule(): Module = module {
             schema = PrismDatabase.Schema,
         )
     }
-    single { PlatformCapabilities(supportsDynamicColor = false, supportsComputer = true) }
+    single { PlatformCapabilities(supportsComputer = true) }
     single<DeviceInfo> { DesktopDeviceInfo() }
     // Папку моделей можно выбрать в настройках (например, на другом диске); по умолчанию — папка данных.
     single { FileModelStorage(ChoosableModelFolder.initialDirectory(get(), defaultModelsDir()).first) }
@@ -92,6 +92,9 @@ fun desktopPlatformModule(): Module = module {
     single<CommandRunner> { ProcessCommandRunner() }
     single<Computer> { DesktopComputer() }
     single<ScreenControl> { RobotScreenControl() }
+    if (System.getProperty("os.name").startsWith("Windows")) {
+        single<ai.prism.domain.agent.WindowControl> { ai.prism.data.agent.WindowsWindowControl() }
+    }
     single<McpTransportFactory> { DesktopMcpTransportFactory() }
     single<TextEmbedder> { LlamaTextEmbedder(DesktopNativeLibraryLoader(), get()) }
     single<SpeechEngine> { DesktopSherpaSpeechEngine(threads = get<DeviceInfo>().inferenceThreads.coerceIn(1, MAX_SPEECH_THREADS)) }

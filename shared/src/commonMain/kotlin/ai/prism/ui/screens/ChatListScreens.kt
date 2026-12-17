@@ -50,15 +50,12 @@ import ai.prism.resources.app_name
 import ai.prism.resources.chat_untitled
 import ai.prism.resources.chats_empty_text
 import ai.prism.resources.chats_empty_title
-import ai.prism.resources.logo_description
 import ai.prism.resources.nav_chats
 import ai.prism.resources.nav_models
 import ai.prism.resources.nav_settings
-import ai.prism.resources.prism_logo
 import ai.prism.ui.components.EmptyState
 import ai.prism.ui.components.PrismPanel
 import ai.prism.ui.components.PrismTopBar
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -78,13 +75,14 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationDrawerItem
+import ai.prism.ui.components.PrismNavRow
+import ai.prism.ui.components.PrismBadge
+import ai.prism.ui.components.PrismPrimaryButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -96,7 +94,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Раздел боковой панели, выделенный в данный момент. */
@@ -159,7 +156,7 @@ fun ChatList(
                     }
                 },
             ) {
-            NavigationDrawerItem(
+            PrismNavRow(
                 label = {
                     Text(
                         text = chat.title ?: stringResource(Res.string.chat_untitled),
@@ -271,11 +268,7 @@ fun ChatListScreen(
             PrismTopBar(
                 title = stringResource(Res.string.app_name),
                 navigationIcon = {
-                    Image(
-                        painter = painterResource(Res.drawable.prism_logo),
-                        contentDescription = stringResource(Res.string.logo_description),
-                        modifier = Modifier.padding(start = 8.dp).size(32.dp),
-                    )
+                    PrismBadge(Modifier.padding(start = 8.dp))
                 },
                 subtitle = stringResource(Res.string.home_subtitle),
                 actions = {
@@ -326,6 +319,9 @@ fun ChatListScreen(
             onClick = { component.onIntent(ChatListIntent.NewChat) },
             icon = { Icon(Icons.Filled.Add, contentDescription = null) },
             text = { Text(stringResource(Res.string.action_new_chat)) },
+            shape = MaterialTheme.shapes.medium,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(24.dp)
@@ -354,16 +350,12 @@ fun Sidebar(
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Image(
-                    painter = painterResource(Res.drawable.prism_logo),
-                    contentDescription = stringResource(Res.string.logo_description),
-                    modifier = Modifier.size(36.dp),
-                )
+                PrismBadge()
                 Spacer(Modifier.width(12.dp))
                 Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.titleLarge)
             }
             Spacer(Modifier.height(8.dp))
-            Button(
+            PrismPrimaryButton(
                 onClick = { component.onIntent(ChatListIntent.NewChat) },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -410,14 +402,14 @@ fun Sidebar(
                 modifier = Modifier.padding(vertical = 8.dp),
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
-            NavigationDrawerItem(
+            PrismNavRow(
                 label = { Text(stringResource(Res.string.nav_models)) },
                 selected = activeDestination == SidebarDestination.Models,
                 onClick = { component.onIntent(ChatListIntent.OpenModels) },
                 icon = { Icon(Icons.Outlined.Memory, contentDescription = null) },
                 modifier = Modifier.testTag("nav_models"),
             )
-            NavigationDrawerItem(
+            PrismNavRow(
                 label = { Text(stringResource(Res.string.nav_settings)) },
                 selected = activeDestination == SidebarDestination.Settings,
                 onClick = { component.onIntent(ChatListIntent.OpenSettings) },

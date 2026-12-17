@@ -283,10 +283,11 @@ private fun ModelCard(
     modifier: Modifier = Modifier,
 ) {
     val model = entry.model
-    PrismPanel(modifier.animateContentSize().testTag("model_${model.id}"), shape = MaterialTheme.shapes.large) {
+    PrismPanel(modifier.animateContentSize().testTag("model_${model.id}"), shape = MaterialTheme.shapes.large,
+        highlighted = isActive && entry.chatReady) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(model.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(model.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                 if (isActive && entry.chatReady) {
                     Icon(
                         Icons.Filled.CheckCircle,

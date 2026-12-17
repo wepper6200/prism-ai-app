@@ -8,6 +8,7 @@ sdk="$1"
 configuration="$2"
 xcodebuild -project iosApp/PrismAI.xcodeproj -scheme PrismAI \
   -configuration "$configuration" -sdk "$sdk" -arch arm64 \
+  "TARGETED_DEVICE_FAMILY=${PRISM_IOS_DEVICE_FAMILY:-1,2}" \
   -derivedDataPath "$root/iosApp/DerivedData" CODE_SIGNING_ALLOWED=NO build
 if [[ "$sdk" == iphoneos ]]; then
   mkdir -p build/ios-ipa/Payload

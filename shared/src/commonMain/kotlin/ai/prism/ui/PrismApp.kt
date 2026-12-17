@@ -40,9 +40,9 @@ import com.arkivanov.decompose.extensions.compose.subscribeAsState
 /** `true` — широкий макет: боковая панель со списком чатов и область контента рядом. */
 val LocalExpandedLayout = compositionLocalOf { false }
 
-/** Ширина окна, начиная с которой используется двухпанельный макет (класс Expanded в Material 3). */
+/** Ширина окна, начиная с которой используется двухпанельный макет. */
 private val ExpandedBreakpoint = 840.dp
-private val SidebarWidth = 300.dp
+private val SidebarWidth = 278.dp
 
 @Composable
 fun PrismApp(

@@ -6,11 +6,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.MotionDurationScale
+import ai.prism.domain.model.ThinkingLevel
 import ai.prism.domain.model.DarkMode
 import ai.prism.domain.model.ModelEntry
 import ai.prism.domain.model.ModelKind
 import ai.prism.domain.model.ModelStatus
-import ai.prism.domain.model.ThemeStyle
+
 import ai.prism.domain.model.VideoModelSettings
 import ai.prism.domain.documents.DocumentStatus
 import ai.prism.presentation.chat.ChatIntent
@@ -29,6 +30,7 @@ import ai.prism.testing.testVision
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
@@ -155,7 +157,7 @@ class PrismAppUiTest {
     @Test
     fun projectPlanVerificationAndUndoAreVisibleAndRestoreTheFile() = runDesktopComposeUiTest(width = 1100, height = 820) {
         val app = TestApp(models = models)
-        app.settings.setThemeStyle(ThemeStyle.LIQUID_GLASS)
+
         app.settings.setAutoApplyEdits(true)
         val folder = Files.createTempDirectory("prism-ui-undo").toFile()
         val file = folder.resolve("main.py").apply { writeText("print(1)") }
@@ -320,45 +322,44 @@ class PrismAppUiTest {
     }
 
     @Test
-    fun wideLayoutChatsWithModelAndSwitchesThemes() = runDesktopComposeUiTest(width = 1280, height = 800) {
+    fun wideLayoutChatsWithModelAndSwitchesAppearance() = runDesktopComposeUiTest(width = 1280, height = 800) {
         val (app, root) = createApp()
         app.settings.setDarkMode(DarkMode.LIGHT)
         setContent { PrismApp(root) }
 
         onNodeWithTag("welcome").assertIsDisplayed()
-        screenshot("wide_1_expressive_light_welcome")
+        screenshot("wide_1_prism_light_welcome")
 
         onNodeWithTag("new_chat").performClick()
         onNodeWithTag("chat_screen").assertIsDisplayed()
         sendMessage("Привет! Кто ты?")
         onNodeWithText("Привет! Я Prism AI.", substring = true).assertIsDisplayed()
         assertEquals("Привет! Кто ты?", root.chatList.state.value.chats.single().title)
-        screenshot("wide_2_expressive_light_chat")
+        screenshot("wide_2_prism_light_chat")
 
         onNodeWithTag("nav_models").performClick()
         onNodeWithTag("models_screen").assertIsDisplayed()
-        screenshot("wide_3_expressive_light_models")
+        screenshot("wide_3_prism_light_models")
 
         onNodeWithTag("nav_settings").performClick()
-        onNodeWithTag("theme_style_LIQUID_GLASS").performClick()
-        assertEquals(ThemeStyle.LIQUID_GLASS, app.settings.settings.value.themeStyle)
+
         onNodeWithTag("dark_mode_DARK").performClick()
         assertEquals(DarkMode.DARK, app.settings.settings.value.darkMode)
-        screenshot("wide_4_glass_dark_settings")
+        screenshot("wide_4_prism_dark_settings")
 
         val chatId = root.chatList.state.value.chats.single().id
         onNodeWithTag("chat_item_$chatId").performClick()
         onNodeWithTag("chat_screen").assertIsDisplayed()
-        screenshot("wide_5_glass_dark_chat")
+        screenshot("wide_5_prism_dark_chat")
 
         onNodeWithTag("nav_models").performClick()
-        screenshot("wide_6_glass_dark_models")
+        screenshot("wide_6_prism_dark_models")
         app.settings.setDarkMode(DarkMode.LIGHT)
-        screenshot("wide_7_glass_light_models")
+        screenshot("wide_7_prism_light_models")
         onNodeWithTag("new_chat").performClick()
-        screenshot("wide_8_glass_light_suggestions")
+        screenshot("wide_8_prism_light_suggestions")
         app.settings.setDarkMode(DarkMode.DARK)
-        screenshot("wide_9_glass_dark_suggestions")
+        screenshot("wide_9_prism_dark_suggestions")
     }
 
     @Test
@@ -368,14 +369,14 @@ class PrismAppUiTest {
         setContent { PrismApp(root) }
 
         onNodeWithTag("welcome").assertDoesNotExist()
-        screenshot("compact_1_expressive_light_empty")
+        screenshot("compact_1_prism_light_empty")
 
         onNodeWithTag("new_chat").performClick()
         onNodeWithTag("chat_screen").assertIsDisplayed()
-        screenshot("compact_2_expressive_light_new_chat")
+        screenshot("compact_2_prism_light_new_chat")
         sendMessage("Расскажи о себе")
         onNodeWithText("Привет! Я Prism AI.", substring = true).assertIsDisplayed()
-        screenshot("compact_3_expressive_light_chat")
+        screenshot("compact_3_prism_light_chat")
 
         onNodeWithTag("back").performClick()
         val chatId = root.chatList.state.value.chats.single().id
@@ -383,21 +384,21 @@ class PrismAppUiTest {
 
         onNodeWithTag("nav_models").performClick()
         onNodeWithTag("models_screen").assertIsDisplayed()
-        screenshot("compact_4_expressive_light_models")
+        screenshot("compact_4_prism_light_models")
         onNodeWithTag("back").performClick()
 
         onNodeWithTag("nav_settings").performClick()
-        onNodeWithTag("theme_style_LIQUID_GLASS").performClick()
+
         onNodeWithTag("dark_mode_DARK").performClick()
-        assertEquals(ThemeStyle.LIQUID_GLASS, app.settings.settings.value.themeStyle)
-        screenshot("compact_5_glass_dark_settings")
+
+        screenshot("compact_5_prism_dark_settings")
 
         onNodeWithTag("back").performClick()
         onNodeWithTag("chat_item_$chatId").performClick()
         onNodeWithTag("chat_screen").assertIsDisplayed()
-        screenshot("compact_6_glass_dark_chat")
+        screenshot("compact_6_prism_dark_chat")
         app.settings.setDarkMode(DarkMode.LIGHT)
-        screenshot("compact_22_glass_light_chat")
+        screenshot("compact_22_prism_light_chat")
     }
 
     @Test
@@ -547,6 +548,52 @@ class PrismAppUiTest {
     }
 
     @Test
+    fun windowTaskPickerRoutesApprovalAndReportsResult() = runDesktopComposeUiTest(width = 1024, height = 800) {
+        val window = ai.prism.domain.agent.DesktopWindow(24, 7, "1", "Тестовый редактор", "editor")
+        var invoked = false
+        val control = object : ai.prism.domain.agent.WindowControl {
+            override suspend fun windows() = listOf(window)
+            override suspend fun inspect(window: ai.prism.domain.agent.DesktopWindow) =
+                ai.prism.domain.agent.WindowObservation(window.title, listOf(
+                    ai.prism.domain.agent.WindowElement("button-id", "Открыть документ", "Button", listOf("invoke")),
+                ))
+            override suspend fun act(
+                window: ai.prism.domain.agent.DesktopWindow,
+                element: ai.prism.domain.agent.WindowElement,
+                operation: ai.prism.domain.agent.WindowOperation,
+                text: String,
+            ) {
+                assertEquals("button-id", element.id)
+                assertEquals(ai.prism.domain.agent.WindowOperation.INVOKE, operation)
+                invoked = true
+            }
+        }
+        val (app, root) = createApp(TestApp(windowControl = control))
+        app.engine.queuedReplies += listOf("Уже открыл документ.")
+        app.engine.queuedReplies += listOf("<tool name=\"window_control\"><action>invoke</action><element>1</element></tool>")
+        app.engine.queuedReplies += listOf("Документ открыт.")
+        setContent { PrismApp(root) }
+        onNodeWithTag("new_chat").performClick()
+        onNodeWithTag("window_control").performClick()
+        onNodeWithText("Тестовый редактор").performClick()
+        onNodeWithTag("whole_desktop_scope").performClick()
+        onNodeWithText("Одно окно").performClick()
+        onNodeWithTag("window_task").performTextInput("Открой документ")
+        onNodeWithTag("window_automatic").performScrollTo().performClick()
+        onNodeWithText("Запустить автоматически").assertExists()
+        onNodeWithTag("window_automatic").performClick()
+        onNodeWithText("Начать задачу").assertExists()
+        screenshot("wide_10_window_task", "window_task_dialog")
+        onNodeWithText("Начать задачу").performClick()
+        onNodeWithTag("pending_approve").performScrollTo().assertIsDisplayed()
+        assertEquals(false, invoked)
+        onNodeWithTag("pending_approve").performClick()
+        onNodeWithText("Действия, выполненные Prism:", substring = true).assertExists()
+        onNodeWithText("Документ открыт.").assertDoesNotExist()
+        assertEquals(true, invoked)
+    }
+
+    @Test
     fun compactSettingsChangesConcurrentReplyLimit() = runDesktopComposeUiTest(width = 412, height = 892) {
         val (app, root) = createApp(TestApp(models = models))
         setContent { PrismApp(root) }
@@ -687,11 +734,11 @@ class PrismAppUiTest {
         onNodeWithTag("reply_code", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         onNodeWithTag("reply_table", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         screenshot("compact_25_rich_reply")
-        app.settings.setThemeStyle(ThemeStyle.LIQUID_GLASS)
+
         app.settings.setDarkMode(DarkMode.LIGHT)
-        screenshot("compact_25_rich_reply_glass_light")
+        screenshot("compact_25_rich_reply_prism_light")
         app.settings.setDarkMode(DarkMode.DARK)
-        screenshot("compact_25_rich_reply_glass_dark")
+        screenshot("compact_25_rich_reply_prism_dark")
         onNodeWithTag("message_list").performScrollToIndex(0)
         onNodeWithTag("user_message_actions").performClick()
         onNodeWithTag("message_menu_edit").performClick()
@@ -728,6 +775,31 @@ class PrismAppUiTest {
         onNodeWithTag("chat_undo").assertIsDisplayed().performClick()
         assertEquals("Планы на неделю", root.chatList.state.value.chats.single().title)
         screenshot("compact_26_managed_chats")
+    }
+
+    @Test
+    fun assistantCapabilitiesScrollInBothDirections() = runDesktopComposeUiTest(width = 375, height = 400) {
+        setContent {
+            ai.prism.ui.components.AgentContextRow(
+                workspaceName = null,
+                internetEnabled = true,
+                onPickWorkspace = {},
+                onRemoveWorkspace = {},
+                onToggleInternet = {},
+                computerEnabled = true,
+                thinkingLevel = ThinkingLevel.OFF,
+            )
+        }
+
+        val left = onNodeWithTag("context_chips_left")
+        val right = onNodeWithTag("context_chips_right")
+        left.assertIsNotEnabled()
+        repeat(3) { right.performClick() }
+        right.assertIsNotEnabled()
+        onNodeWithTag("thinking_chip").assertIsDisplayed()
+        repeat(3) { left.performClick() }
+        left.assertIsNotEnabled()
+        onNodeWithTag("workspace_chip").assertIsDisplayed()
     }
 
     @Test

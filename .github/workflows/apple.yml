@@ -9,6 +9,11 @@ on:
         required: false
         default: false
         type: boolean
+      iphone_only:
+        description: Target iPhone only in the device package
+        required: false
+        default: false
+        type: boolean
       replay_run_id:
         description: Existing simulator artifact run for a fast plist and model validation
         required: false
@@ -135,6 +140,8 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v5
       - name: Build device application
+        env:
+          PRISM_IOS_DEVICE_FAMILY: ${{ inputs.iphone_only && '1' || '1,2' }}
         run: bash iosApp/build.sh iphoneos Release
       - uses: actions/upload-artifact@v6
         with:

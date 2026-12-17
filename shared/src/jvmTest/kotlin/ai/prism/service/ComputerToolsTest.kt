@@ -188,6 +188,7 @@ class ComputerToolsTest {
             screen,
             vision = true,
             call("screenshot"),
+            call("move_pointer", "x" to "160", "y" to "120"),
             call("click", "x" to "320", "y" to "240", "button" to "double"),
             call("type_text", "text" to "Привет, мир"),
             call("press_keys", "keys" to "ctrl+s"),
@@ -196,13 +197,13 @@ class ComputerToolsTest {
         val chat = app.chats.createChat()
 
         app.generation.send(chat.id, "Напиши в блокноте «Привет, мир» и сохрани")
-        repeat(4) {
+        repeat(5) {
             val pending = assertNotNull(app.generation.active.value?.pending, "каждое действие на экране подтверждается")
             app.generation.resolvePending(pending.id, approved = true)
         }
 
         // Снимок 640×480 (MemoryImageStore), экран 1920×1080: координаты снимка переводятся в точки экрана.
-        assertEquals(listOf("capture", "click 960,540 LEFT double", "type Привет, мир", "press ctrl+s"), screen.actions)
+        assertEquals(listOf("capture", "move 480,270", "click 960,540 LEFT double", "type Привет, мир", "press ctrl+s"), screen.actions)
         val afterScreenshot = app.engine.requests[1].messages.last()
         assertEquals(1, afterScreenshot.images.size, "снимок экрана уходит модели изображением")
         assertTrue("640×480" in afterScreenshot.content)
@@ -210,7 +211,7 @@ class ComputerToolsTest {
         val reply = app.chats.messagesSnapshot(chat.id).last()
         assertEquals("Сохранил файл.", reply.content)
         assertEquals(
-            listOf(AgentTool.SCREENSHOT, AgentTool.CLICK, AgentTool.TYPE_TEXT, AgentTool.PRESS_KEYS),
+            listOf(AgentTool.SCREENSHOT, AgentTool.MOVE_POINTER, AgentTool.CLICK, AgentTool.TYPE_TEXT, AgentTool.PRESS_KEYS),
             reply.steps.map { it.tool },
         )
     }

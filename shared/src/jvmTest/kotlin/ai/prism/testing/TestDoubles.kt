@@ -461,6 +461,8 @@ class FakeScreenControl : ScreenControl {
 
     override suspend fun capture(): ScreenCapture = shot().also { actions += "capture" }
 
+    override suspend fun movePointer(x: Int, y: Int): ScreenCapture = shot().also { actions += "move $x,$y" }
+
     override suspend fun click(x: Int, y: Int, button: MouseButton, double: Boolean): ScreenCapture =
         shot().also { actions += "click $x,$y $button${if (double) " double" else ""}" }
 
@@ -611,6 +613,7 @@ class TestApp(
     /** Объём оперативной памяти «устройства» (0 — неизвестен). */
     totalRamBytes: Long = 0L,
     val musicGenerator: ai.prism.domain.music.MusicGenerator = ai.prism.domain.music.MusicGenerator.None,
+    windowControl: ai.prism.domain.agent.WindowControl? = null,
 ) {
     val settings = DefaultSettingsRepository(MapKeyValueStore())
     val draftStore = MapKeyValueStore()
@@ -669,6 +672,7 @@ class TestApp(
         images = images,
         imageGenerator = imageGenerator,
         musicGenerator = musicGenerator,
+        windows = windowControl,
         changeJournal = changes,
         branchDocuments = documentRepository,
         settings = settings,
@@ -707,7 +711,7 @@ class TestApp(
         workspaceProvider = FileWorkspaceProvider(Dispatchers.Unconfined),
         engine = engine,
         imageStore = images,
-        capabilities = PlatformCapabilities(supportsDynamicColor = false),
+        capabilities = PlatformCapabilities(),
         deviceInfo = FakeDeviceInfo(),
         voiceService = voice,
         audioOutput = audioOutput,

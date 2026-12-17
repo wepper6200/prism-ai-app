@@ -2,6 +2,12 @@ package ai.prism.ui.screens
 
 import ai.prism.resources.work_branch
 import ai.prism.ui.components.PromptSuggestions
+import ai.prism.ui.components.PrismBadge
+import ai.prism.ui.components.PrismMark
+import ai.prism.ui.components.WindowTaskDialog
+import ai.prism.resources.computer_task_title
+import ai.prism.resources.window_screen_preview
+import androidx.compose.material.icons.outlined.DesktopWindows
 import ai.prism.ui.components.rememberTextCopier
 import ai.prism.resources.model_answer_status
 import ai.prism.resources.model_ready_status
@@ -84,9 +90,7 @@ import ai.prism.resources.chat_retry
 import ai.prism.resources.chat_stopped
 import ai.prism.resources.chat_thinking
 import ai.prism.resources.chat_untitled
-import ai.prism.resources.logo_description
 import ai.prism.resources.nav_models
-import ai.prism.resources.prism_logo
 import ai.prism.ui.LocalExpandedLayout
 import ai.prism.ui.components.ChatInputBar
 import ai.prism.ui.components.EmptyState
@@ -134,7 +138,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -147,6 +150,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -192,7 +196,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -205,6 +208,8 @@ fun ChatScreen(
     val workbench by component.workbench.collectAsState()
     val expanded = LocalExpandedLayout.current
     val loadImage: ImageBytesLoader = component::imageBytes
+    var windowTaskOpen by remember(component) { mutableStateOf(false) }
+    if (windowTaskOpen) WindowTaskDialog(component::availableWindows, component::sendWindowTask) { windowTaskOpen = false }
     var workbenchOpen by remember { mutableStateOf(false) }
     ai.prism.ui.components.WorkbenchControls(state, workbench, component::onIntent, workbenchOpen) { workbenchOpen = false }
     var visionDialog by remember { mutableStateOf(false) }
@@ -265,6 +270,13 @@ fun ChatScreen(
             } ?: stringResource(Res.string.chat_no_model),
             onBack = if (expanded) null else ({ component.onIntent(ChatIntent.Back) }),
             actions = {
+                if (component.supportsWindowControl) {
+                    IconButton(
+                        onClick = { windowTaskOpen = true },
+                        enabled = state.modelDownloaded && !state.modelChangeBlocked,
+                        modifier = Modifier.testTag("window_control"),
+                    ) { Icon(Icons.Outlined.DesktopWindows, stringResource(Res.string.computer_task_title)) }
+                }
                 if (state.voice.supported) {
                     val conversation = state.voice.conversation
                     IconButton(
@@ -708,13 +720,30 @@ private fun AttachmentErrorBanner(error: AttachmentError, onDismiss: () -> Unit,
 @Composable
 private fun ChatEmptyState(state: ChatState, onOpenModels: () -> Unit, onPrompt: (String) -> Unit) {
     if (state.modelName != null && state.modelDownloaded) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-        EmptyState(
-            icon = Icons.Outlined.AutoAwesome,
-            title = stringResource(Res.string.chat_greeting_title),
-            text = stringResource(Res.string.chat_greeting_text),
-        )
-        PromptSuggestions(onPrompt, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            Column(
+                Modifier.widthIn(max = 520.dp).fillMaxWidth().padding(vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                PrismBadge()
+                Text(
+                    stringResource(Res.string.chat_greeting_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+                Text(
+                    stringResource(Res.string.chat_greeting_text),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+            }
+            PromptSuggestions(onPrompt)
         }
     } else {
         EmptyState(
@@ -871,7 +900,7 @@ private fun UserMessage(message: MessageItem, loadImage: ImageBytesLoader, onOpe
 private fun UserBubble(message: MessageItem, onEdit: (String) -> Unit, onFork: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
         Surface(
-            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 20.dp, bottomEnd = 6.dp),
+            shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.widthIn(max = 600.dp).padding(start = 48.dp),
@@ -903,11 +932,7 @@ private fun AssistantMessage(
     projectActions: @Composable () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth().padding(end = 24.dp)) {
-        Image(
-            painter = painterResource(Res.drawable.prism_logo),
-            contentDescription = stringResource(Res.string.logo_description),
-            modifier = Modifier.size(28.dp),
-        )
+        PrismMark(Modifier.size(28.dp))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             message.images.forEach { image ->
@@ -942,7 +967,15 @@ private fun AssistantMessage(
             if (message.steps.isNotEmpty()) AgentSteps(message.steps)
             message.running?.let { running -> RunningToolCard(running) }
             message.pending?.let { action ->
-                PendingActionCard(action, onResolve = { approved -> onResolve(action.id, approved) })
+                PendingActionCard(action, onResolve = { approved -> onResolve(action.id, approved) }, preview = action.screenPreview?.let { file ->
+                    {
+                        StoredImage(
+                            fileName = file, load = loadImage, contentDescription = stringResource(Res.string.window_screen_preview),
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 220.dp).clickable { onOpenImage(file) },
+                        )
+                    }
+                })
             }
             when {
                 message.drawing != null -> Drawing(message.drawing)

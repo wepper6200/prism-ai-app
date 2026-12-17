@@ -1,9 +1,10 @@
 package ai.prism.presentation
 
 import ai.prism.desktop.runOnUiThread
+import ai.prism.domain.model.DarkMode
 import ai.prism.domain.model.MessageRole
 import ai.prism.domain.model.MessageStatus
-import ai.prism.domain.model.ThemeStyle
+
 import ai.prism.domain.model.ThinkingLevel
 import ai.prism.domain.model.ModelEntry
 import ai.prism.domain.model.ModelStatus
@@ -157,15 +158,15 @@ class RootComponentTest {
     }
 
     @Test
-    fun settingsScreenChangesTheme(): Unit = runOnUiThread {
+    fun settingsScreenChangesAppearance(): Unit = runOnUiThread {
         val root = createRoot()
         root.chatList.onIntent(ChatListIntent.OpenSettings)
         val settings = assertIs<RootComponent.Child.Settings>(root.active).component
 
-        settings.onIntent(SettingsIntent.SelectThemeStyle(ThemeStyle.LIQUID_GLASS))
+        settings.onIntent(SettingsIntent.SelectDarkMode(DarkMode.DARK))
 
-        assertEquals(ThemeStyle.LIQUID_GLASS, root.settings.value.themeStyle)
-        assertEquals(ThemeStyle.LIQUID_GLASS, settings.state.value.settings.themeStyle)
+        assertEquals(DarkMode.DARK, root.settings.value.darkMode)
+        assertEquals(DarkMode.DARK, settings.state.value.settings.darkMode)
     }
 
     @Test

@@ -4,7 +4,6 @@ import ai.prism.domain.music.MusicRequest
 import ai.prism.domain.model.AppSettings
 import ai.prism.domain.model.DarkMode
 import ai.prism.domain.model.TextEncoderMode
-import ai.prism.domain.model.ThemeStyle
 import ai.prism.domain.model.ThinkingLevel
 import ai.prism.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,11 +27,9 @@ class DefaultSettingsRepository(
 
     override fun setGenerationProfile(profile: ai.prism.domain.model.GenerationProfile) = update { it.copy(generationProfile = profile) }
 
-    override fun setThemeStyle(style: ThemeStyle) = update { it.copy(themeStyle = style) }
 
     override fun setDarkMode(mode: DarkMode) = update { it.copy(darkMode = mode) }
 
-    override fun setDynamicColor(enabled: Boolean) = update { it.copy(dynamicColor = enabled) }
 
     override fun setSafeMode(enabled: Boolean) = update { it.copy(safeMode = enabled) }
 
@@ -79,9 +76,7 @@ class DefaultSettingsRepository(
         return AppSettings(
             maxParallelReplies = store.getString("max_parallel_replies")?.toIntOrNull()?.coerceIn(1, 4) ?: 1,
             generationProfile = parseEnum(store.getString("generation_profile"), defaults.generationProfile),
-            themeStyle = parseEnum(store.getString(KEY_THEME_STYLE), defaults.themeStyle),
             darkMode = parseEnum(store.getString(KEY_DARK_MODE), defaults.darkMode),
-            dynamicColor = store.getString(KEY_DYNAMIC_COLOR)?.toBooleanStrictOrNull() ?: defaults.dynamicColor,
             safeMode = store.getString(KEY_SAFE_MODE)?.toBooleanStrictOrNull() ?: defaults.safeMode,
             internetEnabled = store.getString(KEY_INTERNET)?.toBooleanStrictOrNull() ?: defaults.internetEnabled,
             computerEnabled = store.getString(KEY_COMPUTER)?.toBooleanStrictOrNull() ?: defaults.computerEnabled,
@@ -107,9 +102,7 @@ class DefaultSettingsRepository(
     private fun save(settings: AppSettings) {
         store.putString("max_parallel_replies", settings.maxParallelReplies.toString())
         store.putString("generation_profile", settings.generationProfile.name)
-        store.putString(KEY_THEME_STYLE, settings.themeStyle.name)
         store.putString(KEY_DARK_MODE, settings.darkMode.name)
-        store.putString(KEY_DYNAMIC_COLOR, settings.dynamicColor.toString())
         store.putString(KEY_SAFE_MODE, settings.safeMode.toString())
         store.putString(KEY_INTERNET, settings.internetEnabled.toString())
         store.putString(KEY_COMPUTER, settings.computerEnabled.toString())
@@ -133,9 +126,7 @@ class DefaultSettingsRepository(
         enumValues<E>().firstOrNull { it.name == raw } ?: default
 
     private companion object {
-        const val KEY_THEME_STYLE = "theme_style"
         const val KEY_DARK_MODE = "dark_mode"
-        const val KEY_DYNAMIC_COLOR = "dynamic_color"
         const val KEY_SAFE_MODE = "safe_mode"
         const val KEY_INTERNET = "internet_enabled"
         const val KEY_COMPUTER = "computer_enabled"

@@ -50,7 +50,7 @@ private fun iosPlatformModule(host: IosHost) = module {
             config.copy(extendedConfig = config.extendedConfig.copy(basePath = host.dataDirectory()))
         })
     }
-    single { PlatformCapabilities(supportsDynamicColor = false, platform = "ios") }
+    single { PlatformCapabilities(platform = "ios") }
     single<DeviceInfo> { object : DeviceInfo {
         override val totalRamBytes = host.totalMemory()
         override fun availableRamBytes() = host.availableMemory()

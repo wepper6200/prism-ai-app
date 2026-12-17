@@ -87,6 +87,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
@@ -164,6 +166,7 @@ fun ChatInputBar(
     extraTools: @Composable () -> Unit = {},
 ) {
     var toolsOpen by remember { mutableStateOf(false) }
+    var composerFocused by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
     val drawActive = drawing?.active == true
     val videoActive = video?.active == true
@@ -200,7 +203,7 @@ fun ChatInputBar(
         val reservedHeight = (if (drawing?.active == true || video?.active == true || music?.active == true) 112.dp else 64.dp) +
             (if (attachments.items.isNotEmpty() || attachments.isAttaching) 84.dp else 0.dp)
         val inputMaxHeight = (maxHeight - reservedHeight).coerceIn(48.dp, 180.dp)
-        PrismPanel(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp)) {
+        PrismPanel(Modifier.fillMaxWidth(), highlighted = composerFocused || isGenerating) {
             Column {
                 if (musicActive) MusicButton(music, enabled = !isGenerating)
                 if (drawActive) androidx.compose.material3.FilterChip(selected = true, onClick = drawing.onToggle, label = { Text(stringResource(Res.string.input_draw)) }, modifier = Modifier.padding(start = 12.dp))
@@ -219,6 +222,7 @@ fun ChatInputBar(
                         .fillMaxWidth()
                         .heightIn(min = 48.dp, max = inputMaxHeight)
                         .padding(horizontal = 16.dp, vertical = 13.dp)
+                        .onFocusChanged { composerFocused = it.isFocused }
                         .onPreviewKeyEvent { event ->
                             // Ctrl+V / Shift+Insert: картинка из буфера прикладывается к сообщению, текст вставляется как обычно.
                             val isPaste = (event.key == Key.V && (event.isCtrlPressed || event.isMetaPressed)) ||
@@ -268,11 +272,16 @@ fun ChatInputBar(
                     if (voice != null) MicButton(voice)
                     AnimatedContent(targetState = isGenerating, label = "sendOrStop") { generating ->
                         if (generating) {
-                            FilledIconButton(onClick = onStop, modifier = Modifier.testTag("stop_button")) {
+                            FilledIconButton(onClick = onStop, shape = MaterialTheme.shapes.medium,
+                                colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.errorContainer,
+                                    contentColor = MaterialTheme.colorScheme.onErrorContainer),
+                                modifier = Modifier.testTag("stop_button")) {
                                 Icon(Icons.Filled.Stop, contentDescription = stringResource(Res.string.input_stop))
                             }
                         } else {
-                            FilledIconButton(onClick = onSend, enabled = canSend, modifier = Modifier.testTag("send_button")) {
+                            FilledIconButton(onClick = onSend, enabled = canSend, shape = MaterialTheme.shapes.medium,
+                                colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+                                modifier = Modifier.testTag("send_button")) {
                                 Icon(Icons.AutoMirrored.Filled.Send, contentDescription = stringResource(Res.string.input_send))
                             }
                         }

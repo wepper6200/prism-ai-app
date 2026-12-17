@@ -19,6 +19,7 @@ import ai.prism.resources.agent_approval_edit_outside
 import ai.prism.resources.agent_approval_list_outside
 import ai.prism.resources.agent_approval_open
 import ai.prism.resources.agent_approval_read_outside
+import ai.prism.resources.agent_approval_move_pointer
 import ai.prism.resources.agent_approval_click
 import ai.prism.resources.agent_approval_mcp
 import ai.prism.resources.agent_step_mcp
@@ -26,6 +27,7 @@ import ai.prism.resources.agent_approval_keys
 import ai.prism.resources.agent_approval_screenshot
 import ai.prism.resources.agent_approval_scroll
 import ai.prism.resources.agent_approval_type
+import ai.prism.resources.agent_step_move_pointer
 import ai.prism.resources.agent_step_click
 import ai.prism.resources.agent_step_press_keys
 import ai.prism.resources.agent_step_screenshot
@@ -35,6 +37,8 @@ import ai.prism.resources.agent_open
 import ai.prism.resources.agent_running
 import ai.prism.resources.agent_step_open_program
 import ai.prism.resources.agent_step_system_info
+import ai.prism.resources.window_mode_title
+import ai.prism.resources.window_approval
 import ai.prism.resources.chat_computer
 import ai.prism.resources.agent_reject
 import ai.prism.resources.agent_run
@@ -57,6 +61,8 @@ import ai.prism.resources.thinking_medium
 import ai.prism.resources.thinking_off
 import ai.prism.resources.chat_workspace_choose
 import ai.prism.resources.chat_workspace_remove
+import ai.prism.resources.chat_tools_scroll_left
+import ai.prism.resources.chat_tools_scroll_right
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -77,6 +83,8 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Keyboard
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Mouse
 import androidx.compose.material.icons.outlined.Screenshot
@@ -97,6 +105,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -108,10 +117,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -171,7 +187,10 @@ private fun StepRow(step: AgentStep) {
 
 /** Запрос разрешения: что хочет сделать ассистент (разница «было/стало» или команда) и кнопки. */
 @Composable
-fun PendingActionCard(action: PendingAction, onResolve: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun PendingActionCard(
+    action: PendingAction, onResolve: (Boolean) -> Unit, modifier: Modifier = Modifier,
+    preview: (@Composable () -> Unit)? = null,
+) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.secondaryContainer,
@@ -188,6 +207,7 @@ fun PendingActionCard(action: PendingAction, onResolve: (Boolean) -> Unit, modif
             }
             Text(action.title, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace))
             if (action.detail.isNotBlank() && action.detail != action.title) DetailBox(action.detail)
+            preview?.invoke()
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { onResolve(true) }, modifier = Modifier.testTag("pending_approve")) {
                     Text(stringResource(action.approveLabel()))
@@ -204,8 +224,10 @@ fun PendingActionCard(action: PendingAction, onResolve: (Boolean) -> Unit, modif
 private fun PendingAction.question(): StringResource = when (tool) {
     AgentTool.RUN_COMMAND -> Res.string.agent_approval_command
     AgentTool.OPEN_PROGRAM -> Res.string.agent_approval_open
+    AgentTool.WINDOW_CONTROL -> Res.string.window_approval
     AgentTool.SCREENSHOT -> Res.string.agent_approval_screenshot
     AgentTool.MCP -> Res.string.agent_approval_mcp
+    AgentTool.MOVE_POINTER -> Res.string.agent_approval_move_pointer
     AgentTool.CLICK -> Res.string.agent_approval_click
     AgentTool.TYPE_TEXT -> Res.string.agent_approval_type
     AgentTool.PRESS_KEYS -> Res.string.agent_approval_keys
@@ -220,7 +242,7 @@ private fun PendingAction.approveLabel(): StringResource = when (tool) {
     AgentTool.RUN_COMMAND -> Res.string.agent_run
     AgentTool.OPEN_PROGRAM -> Res.string.agent_open
     AgentTool.READ_FILE, AgentTool.LIST_FILES, AgentTool.SEARCH_FILES -> Res.string.agent_allow
-    AgentTool.SCREENSHOT, AgentTool.CLICK, AgentTool.TYPE_TEXT, AgentTool.PRESS_KEYS, AgentTool.SCROLL, AgentTool.MCP -> Res.string.agent_allow
+    AgentTool.SCREENSHOT, AgentTool.MOVE_POINTER, AgentTool.CLICK, AgentTool.TYPE_TEXT, AgentTool.PRESS_KEYS, AgentTool.SCROLL, AgentTool.MCP -> Res.string.agent_allow
     else -> Res.string.agent_apply
 }
 
@@ -284,7 +306,7 @@ fun AgentContextRow(
     modifier: Modifier = Modifier,
 ) {
     if (onlySelected && workspaceName == null && !internetEnabled && computerEnabled != true && (thinkingLevel == null || thinkingLevel == ThinkingLevel.OFF)) return
-    Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    ContextChipStrip(modifier) {
         if (workspaceName == null && !onlySelected) {
             FilterChip(
                 selected = false,
@@ -326,6 +348,56 @@ fun AgentContextRow(
             )
         }
         if (thinkingLevel != null && (!onlySelected || thinkingLevel != ThinkingLevel.OFF)) ThinkingChip(thinkingLevel, onSelectThinking)
+    }
+}
+
+@Composable
+private fun ContextChipStrip(modifier: Modifier, content: @Composable () -> Unit) {
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    val step = with(LocalDensity.current) { 160.dp.roundToPx() }
+    val overflow = scroll.maxValue in 1 until Int.MAX_VALUE
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        if (overflow) {
+            IconButton(
+                onClick = { scope.launch { scroll.animateScrollTo((scroll.value - step).coerceAtLeast(0)) } },
+                enabled = scroll.canScrollBackward,
+                modifier = Modifier.testTag("context_chips_left"),
+            ) {
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, stringResource(Res.string.chat_tools_scroll_left))
+            }
+        }
+        Row(
+            Modifier.weight(1f)
+                .pointerInput(scroll) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            if (event.type != PointerEventType.Scroll) continue
+                            val change = event.changes.firstOrNull() ?: continue
+                            val delta = change.scrollDelta
+                            if (!change.isConsumed && change.type == PointerType.Mouse && delta.x == 0f &&
+                                scroll.dispatchRawDelta(delta.y * 48.dp.toPx()) != 0f
+                            ) {
+                                change.consume()
+                            }
+                        }
+                    }
+                }
+                .horizontalScroll(scroll),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            content()
+        }
+        if (overflow) {
+            IconButton(
+                onClick = { scope.launch { scroll.animateScrollTo((scroll.value + step).coerceAtMost(scroll.maxValue)) } },
+                enabled = scroll.canScrollForward,
+                modifier = Modifier.testTag("context_chips_right"),
+            ) {
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, stringResource(Res.string.chat_tools_scroll_right))
+            }
+        }
     }
 }
 
@@ -378,10 +450,11 @@ private fun AgentTool.icon(): ImageVector = when (this) {
     AgentTool.SYSTEM_INFO -> Icons.Outlined.Memory
     AgentTool.OPEN_PROGRAM -> Icons.AutoMirrored.Outlined.OpenInNew
     AgentTool.SCREENSHOT -> Icons.Outlined.Screenshot
-    AgentTool.CLICK -> Icons.Outlined.Mouse
+    AgentTool.MOVE_POINTER, AgentTool.CLICK -> Icons.Outlined.Mouse
     AgentTool.TYPE_TEXT, AgentTool.PRESS_KEYS -> Icons.Outlined.Keyboard
     AgentTool.SCROLL -> Icons.Outlined.SwapVert
     AgentTool.MCP -> Icons.Outlined.Extension
+    AgentTool.WINDOW_CONTROL -> Icons.Outlined.Screenshot
 }
 
 private fun AgentTool.label(): StringResource = when (this) {
@@ -397,9 +470,11 @@ private fun AgentTool.label(): StringResource = when (this) {
     AgentTool.SYSTEM_INFO -> Res.string.agent_step_system_info
     AgentTool.OPEN_PROGRAM -> Res.string.agent_step_open_program
     AgentTool.SCREENSHOT -> Res.string.agent_step_screenshot
+    AgentTool.MOVE_POINTER -> Res.string.agent_step_move_pointer
     AgentTool.CLICK -> Res.string.agent_step_click
     AgentTool.TYPE_TEXT -> Res.string.agent_step_type_text
     AgentTool.PRESS_KEYS -> Res.string.agent_step_press_keys
     AgentTool.SCROLL -> Res.string.agent_step_scroll
     AgentTool.MCP -> Res.string.agent_step_mcp
+    AgentTool.WINDOW_CONTROL -> Res.string.window_mode_title
 }

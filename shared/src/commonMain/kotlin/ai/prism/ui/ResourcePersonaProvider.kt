@@ -14,6 +14,7 @@ import ai.prism.resources.agent_computer_note
 import ai.prism.resources.agent_screen_note
 import ai.prism.resources.agent_mcp_note
 import ai.prism.resources.agent_step_mcp
+import ai.prism.resources.agent_tool_move_pointer
 import ai.prism.resources.agent_tool_click
 import ai.prism.resources.agent_tool_press_keys
 import ai.prism.resources.agent_tool_screenshot
@@ -53,6 +54,17 @@ import ai.prism.resources.persona_question
 import ai.prism.resources.persona_reminder
 import ai.prism.resources.safe_mode_chat_rule
 import ai.prism.resources.system_prompt
+import ai.prism.resources.window_tool_description
+import ai.prism.resources.window_desktop_note
+import ai.prism.resources.window_task_instructions
+import ai.prism.resources.window_next_action
+import ai.prism.resources.window_incomplete
+import ai.prism.resources.window_no_input
+import ai.prism.resources.window_input_report
+import ai.prism.resources.window_check_result
+import ai.prism.resources.window_destination_changed
+import ai.prism.resources.window_automatic_draft
+import ai.prism.resources.window_declined
 import ai.prism.service.AssistantPersona
 import ai.prism.service.PersonaProvider
 import org.jetbrains.compose.resources.getString
@@ -95,6 +107,16 @@ class ResourcePersonaProvider : PersonaProvider {
         agentComputerNote = getString(Res.string.agent_computer_note),
         agentScreenNote = getString(Res.string.agent_screen_note),
         agentMcpNote = getString(Res.string.agent_mcp_note),
+        desktopScopeNote = getString(Res.string.window_desktop_note),
+        windowTaskInstructions = getString(Res.string.window_task_instructions),
+        windowNextAction = getString(Res.string.window_next_action),
+        windowIncomplete = getString(Res.string.window_incomplete),
+        windowNoInput = getString(Res.string.window_no_input),
+        windowInputReport = getString(Res.string.window_input_report),
+        windowCheckResult = getString(Res.string.window_check_result),
+        windowDestinationChanged = getString(Res.string.window_destination_changed),
+        windowAutomaticDraft = getString(Res.string.window_automatic_draft),
+        windowDeclined = getString(Res.string.window_declined),
         toolDescriptions = AgentTool.entries.associateWith { tool -> getString(tool.description()) },
         agentStepLimit = getString(Res.string.agent_step_limit),
         agentStepLimitNotice = getString(Res.string.agent_step_limit_notice),
@@ -119,10 +141,12 @@ internal fun AgentTool.description(): StringResource = when (this) {
     AgentTool.SYSTEM_INFO -> Res.string.agent_tool_system_info
     AgentTool.OPEN_PROGRAM -> Res.string.agent_tool_open_program
     AgentTool.SCREENSHOT -> Res.string.agent_tool_screenshot
+    AgentTool.MOVE_POINTER -> Res.string.agent_tool_move_pointer
     AgentTool.CLICK -> Res.string.agent_tool_click
     AgentTool.TYPE_TEXT -> Res.string.agent_tool_type_text
     AgentTool.PRESS_KEYS -> Res.string.agent_tool_press_keys
     AgentTool.SCROLL -> Res.string.agent_tool_scroll
     // Инструменты MCP описывает сам сервер; эта строка в промпт не попадает.
     AgentTool.MCP -> Res.string.agent_step_mcp
+    AgentTool.WINDOW_CONTROL -> Res.string.window_tool_description
 }

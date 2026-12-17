@@ -16,7 +16,6 @@ import ai.prism.domain.model.ModelKind
 import ai.prism.domain.model.ModelStatus
 import ai.prism.domain.model.PlatformCapabilities
 import ai.prism.domain.model.TextEncoderMode
-import ai.prism.domain.model.ThemeStyle
 import ai.prism.domain.model.ThinkingLevel
 import ai.prism.domain.model.UserMemory
 import ai.prism.domain.repository.MemoryRepository
@@ -55,7 +54,6 @@ data class VoiceSettings(
 
 data class SettingsState(
     val settings: AppSettings,
-    val supportsDynamicColor: Boolean,
     val versionName: String,
     /** Показывать «Работа с компьютером» (Desktop). */
     val computerSupported: Boolean = false,
@@ -84,9 +82,7 @@ data class SettingsState(
 )
 
 sealed interface SettingsIntent {
-    data class SelectThemeStyle(val style: ThemeStyle) : SettingsIntent
     data class SelectDarkMode(val mode: DarkMode) : SettingsIntent
-    data class SetDynamicColor(val enabled: Boolean) : SettingsIntent
     data class SetSafeMode(val enabled: Boolean) : SettingsIntent
     data class SetInternetEnabled(val enabled: Boolean) : SettingsIntent
     data class SetComputerEnabled(val enabled: Boolean) : SettingsIntent
@@ -148,7 +144,6 @@ class DefaultSettingsComponent(
 
     private fun toState(settings: AppSettings, capabilities: PlatformCapabilities) = SettingsState(
         settings = settings,
-        supportsDynamicColor = capabilities.supportsDynamicColor,
         computerSupported = capabilities.supportsComputer,
         mcpSupported = mcp != null && capabilities.platform != "ios",
         mcpLocalSupported = mcp?.supportsLocal == true,
@@ -229,9 +224,7 @@ class DefaultSettingsComponent(
 
     override fun onIntent(intent: SettingsIntent) {
         when (intent) {
-            is SettingsIntent.SelectThemeStyle -> settingsRepository.setThemeStyle(intent.style)
             is SettingsIntent.SelectDarkMode -> settingsRepository.setDarkMode(intent.mode)
-            is SettingsIntent.SetDynamicColor -> settingsRepository.setDynamicColor(intent.enabled)
             is SettingsIntent.SetSafeMode -> settingsRepository.setSafeMode(intent.enabled)
             is SettingsIntent.SetInternetEnabled -> settingsRepository.setInternetEnabled(intent.enabled)
             is SettingsIntent.SetComputerEnabled -> settingsRepository.setComputerEnabled(intent.enabled)
